@@ -850,9 +850,11 @@ class BuildBoundaryAndCuTeTests(unittest.TestCase):
         self.assertEqual(result.evidence["exception_type"], "RuntimeError")
 
     def test_cute_configuration_reaches_load_inline_plan_without_arch_inference(self):
+        cutlass_root = Path("/opt/cutlass")
+        project_include = Path("/project/include")
         config = CuTeBuildConfiguration(
-            cutlass_root="/opt/cutlass",
-            include_paths=("/project/include", "/opt/cutlass/include"),
+            cutlass_root=str(cutlass_root),
+            include_paths=(str(project_include), str(cutlass_root / "include")),
             cuda_flags=("--expt-relaxed-constexpr", "-std=c++17", "-O3"),
             cpp_sources=("torch::Tensor launch(torch::Tensor x);",),
             exported_functions=("launch",),
@@ -865,9 +867,9 @@ class BuildBoundaryAndCuTeTests(unittest.TestCase):
         self.assertEqual(
             plan.extra_include_paths,
             (
-                "/opt/cutlass/include",
-                "/opt/cutlass/tools/util/include",
-                "/project/include",
+                str(cutlass_root / "include"),
+                str(cutlass_root / "tools" / "util" / "include"),
+                str(project_include),
             ),
         )
         self.assertEqual(
