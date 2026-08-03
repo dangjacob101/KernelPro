@@ -8,6 +8,45 @@ The project focuses on deterministic orchestration and extension boundaries that
 tested without CUDA hardware. Results reported in the manuscript are not presented here
 as locally reproduced measurements.
 
+## Findings reported by the manuscript
+
+> [!IMPORTANT]
+> The results below are reported by the
+> [KernelPro manuscript](https://arxiv.org/abs/2606.26453). They have not been
+> independently reproduced by this CPU-only repository and are not local benchmark
+> measurements.
+
+| Area | Manuscript-reported result | Scope and qualifier |
+| --- | --- | --- |
+| KernelBench | 2.42x / 4.69x / 5.30x geometric-mean speedup on Levels 1/2/3, with 100/100/50 tasks solved | Full 250-task benchmark on A100; SOTA comparison is as of manuscript submission |
+| Micro-profiling tools | 4.00x versus 1.77x with raw metrics (+125%, p < 0.0001) | Controlled 42-task component ablation |
+| Raw `ncu` metrics | 1.77x versus 3.35x with no feedback (p = 0.0007) | Raw, uninterpreted counters performed significantly worse than no feedback |
+| MCTS search | 4.60x versus 3.65x with greedy search (+26%, p = 0.004) | Same 42-task subset under matched candidate budgets |
+| Proactive orchestration | 1.37x versus 1.12x with reactive invocation (+23%, p = 0.035) | Same 42-task subset; deterministic versus model-selected tool invocation |
+| Search memory | 1.82x versus 1.72x (+6%, p = 0.181) | Final-speedup difference was not significant; early convergence improved marginally |
+| VeOmni MoE | 1.23x over an expert-tuned Triton baseline | One H100 `dW1` ragged grouped-GEMM workload |
+| Energy-aware search | 11.6% less measured dynamic energy at the same 2.52x speedup | Preliminary matched-speed result on one Swish kernel |
+
+The full KernelBench configuration used Claude Sonnet 4.6 on A100 GPUs, 15 seeds per
+task, 30 iterations, and two candidates per iteration. Component ablations used a fixed
+42-task transformer-relevant subset. The manuscript also cautions that cross-system
+comparisons use different hardware, task subsets, and metric definitions, so they are
+not fully controlled comparisons.
+
+## What this repository independently verifies
+
+Public CI verifies:
+
+- package installation, deterministic control-plane behavior, and 48 standard-library,
+  CPU-only contract tests;
+- Python 3.9--3.13 on Ubuntu and Python 3.13 on macOS and Windows;
+- source compilation without importing GPU dependencies; and
+- wheel construction followed by an isolated package import.
+
+These checks make no network, CUDA compiler, profiler, energy-meter, or GPU calls. They
+validate software contracts and extension boundaries, not the manuscript's performance
+measurements.
+
 ## What is implemented
 
 - one-time roofline-style reference classification;
@@ -20,8 +59,7 @@ as locally reproduced measurements.
 - a 15-entry profiling-tool registry, with two deeply implemented speed tools;
 - four deeply implemented energy-oriented analyzers and explicit energy modes;
 - CUDA-adapted MCTS, failure rewards, progressive widening, pruning, and search memory;
-- trusted user-defined analyzer registration; and
-- 48 standard-library, CPU-only tests for the independent control-plane code.
+- trusted user-defined analyzer registration.
 
 ## What is not implemented or claimed
 
