@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environments and packaging
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Hardware-generated and private artifacts
+paper/*.tex
+paper/*.bbl
+paper/*.bib
+paper/*.bst
+paper/*.sty
+output/
+work/
+*.jsonl
+*.stderr.log
+*.cubin
+*.ptx
+*.sass
+*.ncu-rep
+*.nsys-rep
+
+# Local credentials and configuration
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.*
